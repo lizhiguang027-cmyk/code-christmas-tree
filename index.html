@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Code Christmas Tree</title>
+<meta name="description" content="一棵由代码符号组成的 3D 圣诞树，会旋转、飘雪，并轮流显示圣诞祝福。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;800&family=Noto+Serif+SC:wght@400;600&display=swap" rel="stylesheet">
@@ -16,7 +17,6 @@
     --ink-dim: #8fd9b6;
     --gold: #ffd166;
     --pine: #7be495;
-    --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   }
 
   * { box-sizing: border-box; }
@@ -27,10 +27,8 @@
   }
 
   body {
-    background:
-      radial-gradient(120% 70% at 50% 100%, var(--glow-ground) 0%, var(--bg-mid) 42%, var(--bg-deep) 100%);
+    background: radial-gradient(120% 70% at 50% 100%, var(--glow-ground) 0%, var(--bg-mid) 42%, var(--bg-deep) 100%);
     color: var(--ink);
-    font-family: var(--mono);
     overflow: hidden;
     -webkit-font-smoothing: antialiased;
   }
@@ -39,6 +37,8 @@
     position: fixed;
     inset: 0;
     display: block;
+    width: 100%;
+    height: 100%;
     touch-action: none;
     cursor: grab;
   }
@@ -51,187 +51,28 @@
     background: radial-gradient(90% 80% at 50% 45%, transparent 55%, rgba(0, 0, 0, 0.55) 100%);
   }
 
-  .overlay {
-    position: fixed;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 10px;
-    padding: 0 max(16px, env(safe-area-inset-left, 0px)) calc(26px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-right, 0px));
-    text-align: center;
-    pointer-events: none;
-    z-index: 2;
-  }
-
-  .prompt {
-    margin: 0;
-    font-size: 11px;
-    letter-spacing: 0.16em;
-    text-transform: uppercase;
-    color: var(--gold);
-    opacity: 0.82;
-  }
-  .prompt .sym { color: var(--pine); }
-
-  h1 {
-    margin: 0;
-    font-size: clamp(30px, 6vw, 58px);
-    font-weight: 800;
-    letter-spacing: -0.02em;
-    line-height: 1.05;
-    color: var(--ink);
-    text-wrap: balance;
-    text-shadow:
-      0 0 18px rgba(123, 228, 149, 0.55),
-      0 0 42px rgba(255, 209, 102, 0.28);
-  }
-
-  .wish {
-    margin: 2px 0 0;
-    min-height: 1.7em;
-    max-width: min(92vw, 30em);
-    font-family: "Noto Serif SC", "Songti SC", "STSong", "SimSun", serif;
-    font-size: clamp(15px, 2vw, 20px);
-    font-weight: 400;
-    letter-spacing: 0.06em;
-    line-height: 1.7;
-    color: var(--ink);
-    text-shadow: 0 0 16px rgba(123, 228, 149, 0.35);
-    pointer-events: auto;
-    cursor: pointer;
-    user-select: none;
-    -webkit-tap-highlight-color: transparent;
-    transition: opacity 0.32s ease, transform 0.32s ease, filter 0.32s ease;
-  }
-  .wish.out {
-    opacity: 0;
-    transform: translateY(-8px);
-    filter: blur(2px);
-  }
-  .wish.in {
-    opacity: 0;
-    transform: translateY(10px);
-    filter: blur(2px);
-  }
-  .wish:focus-visible {
-    outline: 1px solid var(--pine);
-    outline-offset: 6px;
-    border-radius: 3px;
-  }
-  .wish-hint {
-    margin: 0;
-    font-size: 10px;
-    letter-spacing: 0.12em;
-    color: var(--ink-dim);
-    opacity: 0.42;
-  }
-
-  .hint {
-    position: fixed;
-    right: max(16px, env(safe-area-inset-right, 0px));
-    bottom: calc(14px + env(safe-area-inset-bottom, 0px));
-    margin: 0;
-    font-size: 10px;
-    letter-spacing: 0.12em;
-    color: var(--ink-dim);
-    opacity: 0.4;
-    pointer-events: none;
-  }
-
-  @media (max-width: 520px) {
-    .hint { display: none; }
+  .sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
   }
 </style>
 </head>
 <body>
-<canvas id="scene" aria-hidden="true"></canvas>
+<canvas id="scene" aria-label="3D 代码圣诞树"></canvas>
 <div class="vignette" aria-hidden="true"></div>
 
-<header class="overlay">
-  <p class="prompt"><span class="sym">$</span> ./christmas --tree 2026</p>
+<div class="sr">
   <h1>Merry Christmas</h1>
-  <p class="wish" id="wish" role="button" tabindex="0" aria-live="polite">圣诞快乐</p>
-  <p class="wish-hint">点一下，换一句</p>
-</header>
-<p class="hint">拖动旋转 · 滚轮缩放</p>
+  <p>圣诞快乐。在“Merry”和“Christmas”之间，藏了我最想说的那个词。圣诞钟声的意义，是提醒人相信。我曾相信童话，相信礼物，相信远方。今年，我开始相信一些更具体的事。比如，和你一起度过的明天。如果圣诞节允许一个贪心的愿望，那么我的愿望是：让“我们”，从节日的限定词，变成未来的日常主语。你觉得呢？诞愿是你，晚一点也没关系。圣诞老人会在这一天，把爱和奇迹给勇敢的人。圣诞老人忙，我比他更懂你想要什么！这个冬天和雪都如期而至了，你也是。我说又是一年冬，你说还有无数个春夏秋。</p>
+</div>
 
-<script>
-(() => {
-  'use strict';
-
-  /* ---------- rotating wish lines ---------- */
-  const LINES = [
-    { text: '圣诞快乐', hold: 2400 },
-    { text: '在“Merry”和“Christmas”之间，', hold: 4200 },
-    { text: '藏了我最想说的那个词。', hold: 4200 },
-    { text: '圣诞钟声的意义，是提醒人相信。', hold: 4200 },
-    { text: '我曾相信童话，相信礼物，相信远方。', hold: 4400 },
-    { text: '今年，我开始相信一些更具体的事。', hold: 4200 },
-    { text: '比如，和你一起度过的明天。', hold: 4400 },
-    { text: '如果圣诞节允许一个贪心的愿望，', hold: 4200 },
-    { text: '那么我的愿望是：', hold: 3200 },
-    { text: '让“我们”，从节日的限定词，', hold: 4200 },
-    { text: '变成未来的日常主语。', hold: 4600 },
-    { text: '你觉得呢？', hold: 3200 },
-    { text: '诞愿是你，', hold: 2800 },
-    { text: '晚一点也没关系', hold: 3600 },
-    { text: '圣诞老人会在这一天，把爱和奇迹给勇敢的人。', hold: 4600 },
-    { text: '圣诞老人忙，我比他更懂你想要什么！', hold: 4400 },
-    { text: '这个冬天和雪都如期而至了，你也是', hold: 4600 },
-    { text: '我说又是一年冬，你说还有无数个春夏秋', hold: 5400 }
-  ];
-
-  const wishEl = document.getElementById('wish');
-  const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let idx = 0;
-  let timer = null;
-  let busy = false;
-
-  function schedule() {
-    clearTimeout(timer);
-    timer = setTimeout(next, LINES[idx].hold);
-  }
-
-  function next() {
-    if (busy) return;
-    busy = true;
-    clearTimeout(timer);
-    const n = (idx + 1) % LINES.length;
-
-    const swap = () => {
-      idx = n;
-      wishEl.textContent = LINES[idx].text;
-      wishEl.classList.remove('out');
-      wishEl.classList.add('in');
-      // force reflow so the fade-in transition runs from the offset state
-      void wishEl.offsetWidth;
-      wishEl.classList.remove('in');
-      busy = false;
-      schedule();
-    };
-
-    if (calm) {
-      swap();
-    } else {
-      wishEl.classList.add('out');
-      setTimeout(swap, 340);
-    }
-  }
-
-  wishEl.addEventListener('click', next);
-  wishEl.addEventListener('keydown', e => {
-    if (e.key === 'Enter' || e.key === ' ') {
-      e.preventDefault();
-      next();
-    }
-  });
-
-  schedule();
-})();
-</script>
 <script>
 (() => {
   'use strict';
@@ -240,6 +81,9 @@
   const ctx = canvas.getContext('2d');
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const TAU = Math.PI * 2;
+
+  const FONT_MONO = '"JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
+  const FONT_SERIF = '"Noto Serif SC", "Songti SC", "STSong", "SimSun", serif';
 
   /* ---------- canvas sizing ---------- */
   let W = 0, H = 0, DPR = 1;
@@ -259,16 +103,23 @@
   /* ---------- palette & helpers ---------- */
   const rand = (a, b) => a + Math.random() * (b - a);
   const pick = arr => arr[(Math.random() * arr.length) | 0];
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
   const GREENS = ['#2fbf7f', '#56d99a', '#8ff0b8', '#37a877', '#b9ffe0'];
   const LIGHTS = ['#ffd166', '#ff6b7a', '#7ad7ff', '#fff1c9'];
   const GLYPHS = ['{', '}', '[', ']', '(', ')', '<', '>', ';', '=', '/', '*', '+', '#', '0', '1', '$', '&', '|'];
 
-  const FONT_STACK = '"JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
-
   function hexToRgb(hex) {
     const n = parseInt(hex.slice(1), 16);
     return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+  }
+
+  function lerpColor(hexA, hexB, t) {
+    const a = hexToRgb(hexA), b = hexToRgb(hexB);
+    const r = Math.round(a[0] + (b[0] - a[0]) * t);
+    const g = Math.round(a[1] + (b[1] - a[1]) * t);
+    const bl = Math.round(a[2] + (b[2] - a[2]) * t);
+    return 'rgb(' + r + ',' + g + ',' + bl + ')';
   }
 
   function glowSprite(hex) {
@@ -375,6 +226,73 @@
     }
   }
 
+  /* ---------- wish lines ---------- */
+  const LINES = [
+    { text: '圣诞快乐', hold: 2400 },
+    { text: '在“Merry”和“Christmas”之间，', hold: 4200 },
+    { text: '藏了我最想说的那个词。', hold: 4200 },
+    { text: '圣诞钟声的意义，是提醒人相信。', hold: 4200 },
+    { text: '我曾相信童话，相信礼物，相信远方。', hold: 4400 },
+    { text: '今年，我开始相信一些更具体的事。', hold: 4200 },
+    { text: '比如，和你一起度过的明天。', hold: 4400 },
+    { text: '如果圣诞节允许一个贪心的愿望，', hold: 4200 },
+    { text: '那么我的愿望是：', hold: 3200 },
+    { text: '让“我们”，从节日的限定词，', hold: 4200 },
+    { text: '变成未来的日常主语。', hold: 4600 },
+    { text: '你觉得呢？', hold: 3200 },
+    { text: '诞愿是你，', hold: 2800 },
+    { text: '晚一点也没关系', hold: 3600 },
+    { text: '圣诞老人会在这一天，把爱和奇迹给勇敢的人。', hold: 4600 },
+    { text: '圣诞老人忙，我比他更懂你想要什么！', hold: 4400 },
+    { text: '这个冬天和雪都如期而至了，你也是', hold: 4600 },
+    { text: '我说又是一年冬，你说还有无数个春夏秋', hold: 5400 }
+  ];
+
+  let wishIdx = 0;
+  let wishAlpha = 1;
+  let wishDy = 0;
+  let wishState = 'in';
+  let wishHold = 0;
+
+  function advanceWish() {
+    if (wishState === 'out' || wishState === 'in') return;
+    wishState = 'out';
+  }
+
+  function updateWish(dt) {
+    if (reduceMotion) {
+      wishAlpha = 1;
+      wishDy = 0;
+      if (wishState !== 'hold') { wishState = 'hold'; wishHold = LINES[wishIdx].hold / 1000; }
+      wishHold -= dt;
+      if (wishHold <= 0) {
+        wishIdx = (wishIdx + 1) % LINES.length;
+        wishHold = LINES[wishIdx].hold / 1000;
+      }
+      return;
+    }
+    if (wishState === 'in') {
+      wishAlpha = Math.min(1, wishAlpha + dt / 0.45);
+      wishDy += (0 - wishDy) * Math.min(1, dt * 8);
+      if (wishAlpha >= 1) {
+        wishState = 'hold';
+        wishHold = LINES[wishIdx].hold / 1000;
+      }
+    } else if (wishState === 'hold') {
+      wishHold -= dt;
+      if (wishHold <= 0) wishState = 'out';
+    } else {
+      wishAlpha -= dt / 0.32;
+      wishDy += (-12 - wishDy) * Math.min(1, dt * 10);
+      if (wishAlpha <= 0) {
+        wishIdx = (wishIdx + 1) % LINES.length;
+        wishAlpha = 0;
+        wishDy = 14;
+        wishState = 'in';
+      }
+    }
+  }
+
   /* ---------- interaction ---------- */
   let rotY = 0.6;
   let tilt = 0.12;
@@ -383,11 +301,13 @@
   const autoSpeed = reduceMotion ? 0 : 0.24;
   let dragging = false;
   let lastX = 0, lastY = 0;
+  let downX = 0, downY = 0, moved = 0;
 
   canvas.addEventListener('pointerdown', e => {
     dragging = true;
-    lastX = e.clientX;
-    lastY = e.clientY;
+    lastX = downX = e.clientX;
+    lastY = downY = e.clientY;
+    moved = 0;
     canvas.setPointerCapture(e.pointerId);
   });
   canvas.addEventListener('pointermove', e => {
@@ -396,17 +316,78 @@
     const dy = e.clientY - lastY;
     lastX = e.clientX;
     lastY = e.clientY;
+    moved += Math.abs(dx) + Math.abs(dy);
     rotY += dx * 0.008;
     velY = dx * 0.008;
-    tilt = Math.max(-0.12, Math.min(0.42, tilt + dy * 0.003));
+    tilt = clamp(tilt + dy * 0.003, -0.12, 0.42);
   });
-  const endDrag = () => { dragging = false; };
+  const endDrag = e => {
+    if (dragging && moved < 8 && e.type === 'pointerup') advanceWish();
+    dragging = false;
+  };
   canvas.addEventListener('pointerup', endDrag);
   canvas.addEventListener('pointercancel', endDrag);
   canvas.addEventListener('wheel', e => {
     e.preventDefault();
-    zoom = Math.max(0.65, Math.min(1.7, zoom * Math.exp(-e.deltaY * 0.001)));
+    zoom = clamp(zoom * Math.exp(-e.deltaY * 0.001), 0.65, 1.7);
   }, { passive: false });
+  canvas.addEventListener('keydown', e => {
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); advanceWish(); }
+  });
+  canvas.tabIndex = 0;
+
+  /* ---------- 3D text engine ---------- */
+  function drawText3D(o) {
+    if (o.alpha <= 0.001 || !o.text) return;
+    const { text, tx, ty, size, weight, family, front, back, layers, depth, yaw, pitch, glow } = o;
+    const alpha = o.alpha;
+    const track = o.tracking || 0;
+
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.font = weight + ' ' + size + 'px ' + family;
+
+    // lay out glyphs along the baseline
+    const glyphs = [];
+    let total = 0;
+    for (const ch of text) {
+      const w = ctx.measureText(ch).width + track;
+      glyphs.push({ ch, lx: total + w / 2 });
+      total += w;
+    }
+    for (const q of glyphs) q.lx -= total / 2;
+
+    const cosY = Math.cos(yaw), sinY = Math.sin(yaw);
+    const cosX = Math.cos(pitch), sinX = Math.sin(pitch);
+    const focus = size * 12;
+    const tyNow = ty + (o.dy || 0);
+
+    for (let j = layers - 1; j >= 0; j--) {
+      const zOff = -j * depth;
+      const t = layers > 1 ? 1 - j / (layers - 1) : 1;
+      const isFront = j === 0;
+      ctx.fillStyle = lerpColor(back, front, Math.pow(t, 0.85));
+      ctx.globalAlpha = alpha * (isFront ? 1 : 0.92);
+      if (isFront && glow) {
+        ctx.shadowColor = glow;
+        ctx.shadowBlur = size * 0.55;
+      } else {
+        ctx.shadowBlur = 0;
+      }
+      for (const q of glyphs) {
+        if (q.ch === ' ') continue;
+        const x1 = q.lx * cosY - zOff * sinY;
+        const z1 = q.lx * sinY + zOff * cosY;
+        const y2 = -z1 * sinX;
+        const z2 = z1 * cosX;
+        const persp = focus / (focus + z2);
+        ctx.font = weight + ' ' + (size * persp).toFixed(1) + 'px ' + family;
+        ctx.fillText(q.ch, tx + x1 * persp, tyNow + y2 * persp);
+      }
+    }
+    ctx.shadowBlur = 0;
+    ctx.globalAlpha = 1;
+  }
 
   /* ---------- render loop ---------- */
   const FOV = 1400;
@@ -428,6 +409,8 @@
       rotY += autoSpeed * dt + velY;
       velY *= Math.pow(0.02, dt);
     }
+
+    updateWish(dt);
 
     ctx.clearRect(0, 0, W, H);
 
@@ -472,7 +455,7 @@
 
     for (const q of proj) {
       const p = q.p;
-      const depthN = Math.max(0, Math.min(1, (q.persp - 0.8) / 0.5));
+      const depthN = clamp((q.persp - 0.8) / 0.5, 0, 1);
 
       if (p.light) {
         const pulse = 0.75 + 0.25 * Math.sin(time * p.speed * 1.3 + p.phase);
@@ -490,7 +473,7 @@
         const flick = 0.62 + 0.38 * Math.sin(time * p.speed + p.phase);
         ctx.globalAlpha = p.alpha * (0.2 + 0.8 * depthN) * flick;
         ctx.fillStyle = p.color;
-        const font = '600 ' + fs + 'px ' + FONT_STACK;
+        const font = '600 ' + fs + 'px ' + FONT_MONO;
         if (font !== lastFont) {
           ctx.font = font;
           lastFont = font;
@@ -499,35 +482,124 @@
       }
     }
 
-    /* star on top */
-    const starY = TREE_H / 2 + 34;
-    const syr = starY * cosX;
-    const sz2 = starY * sinX;
-    const sp = FOV / (FOV + sz2);
-    const ssx = cx;
-    const ssy = cy - syr * sp * k;
-    const pulse = 0.86 + 0.14 * Math.sin(time * 2.1);
-    const R = 64 * sp * k * pulse;
-
-    ctx.globalAlpha = 0.95;
-    ctx.drawImage(sprites['#ffd166'], ssx - R, ssy - R, R * 2, R * 2);
-    ctx.drawImage(sprites['#fff3d0'], ssx - R * 0.45, ssy - R * 0.45, R * 0.9, R * 0.9);
-
-    ctx.globalAlpha = 0.85;
-    ctx.strokeStyle = 'rgba(255,236,170,0.9)';
-    ctx.lineWidth = Math.max(1.2, 2 * k);
-    ctx.lineCap = 'round';
-    const rayLen = 96 * sp * k * pulse;
-    for (let i = 0; i < 4; i++) {
-      const a = i * Math.PI / 2;
-      const len = i % 2 === 0 ? rayLen : rayLen * 0.72;
-      ctx.beginPath();
-      ctx.moveTo(ssx + Math.cos(a) * len * 0.18, ssy + Math.sin(a) * len * 0.18);
-      ctx.lineTo(ssx + Math.cos(a) * len, ssy + Math.sin(a) * len);
-      ctx.stroke();
+    /* 3D star on top: three orthogonal spikes rotating with the tree */
+    const starY = TREE_H / 2 + 30;
+    function projectWorld(x, y, z) {
+      const xr = x * cosY - z * sinY;
+      const zr = x * sinY + z * cosY;
+      const yr = y * cosX - zr * sinX;
+      const z2 = y * sinX + zr * cosX;
+      const persp = FOV / (FOV + z2);
+      return { sx: cx + xr * persp * k, sy: cy - yr * persp * k, persp, z2 };
     }
 
+    const starPulse = 0.9 + 0.1 * Math.sin(time * 2.1);
+    const L = 58 * starPulse;
+    const c = projectWorld(0, starY, 0);
+    const spikes = [
+      [0, 1, 0, 1.0],
+      [1, 0, 0, 0.72],
+      [-1, 0, 0, 0.72],
+      [0, 0, 1, 0.72],
+      [0, 0, -1, 0.72],
+      [0, -1, 0, 0.55]
+    ].map(s => {
+      const tip = projectWorld(s[0] * L * s[3], starY + s[1] * L * s[3], s[2] * L * s[3]);
+      return { tip, len: s[3] };
+    }).sort((a, b) => b.tip.z2 - a.tip.z2);
+
+    ctx.lineCap = 'round';
+    for (const s of spikes) {
+      const depthN = clamp((s.tip.persp - 0.8) / 0.5, 0, 1);
+      ctx.globalAlpha = 0.14 + 0.2 * depthN;
+      ctx.strokeStyle = '#ffd166';
+      ctx.lineWidth = Math.max(3, 7 * k);
+      ctx.beginPath();
+      ctx.moveTo(c.sx, c.sy);
+      ctx.lineTo(s.tip.sx, s.tip.sy);
+      ctx.stroke();
+
+      ctx.globalAlpha = 0.55 + 0.42 * depthN;
+      ctx.strokeStyle = '#fff3d0';
+      ctx.lineWidth = Math.max(1.1, 1.8 * k);
+      ctx.beginPath();
+      ctx.moveTo(c.sx, c.sy);
+      ctx.lineTo(s.tip.sx, s.tip.sy);
+      ctx.stroke();
+
+      const tr = 9 * k * s.tip.persp;
+      ctx.globalAlpha = 0.5 + 0.4 * depthN;
+      ctx.drawImage(sprites['#ffd166'], s.tip.sx - tr, s.tip.sy - tr, tr * 2, tr * 2);
+    }
+
+    const R = 44 * c.persp * k * starPulse;
+    ctx.globalAlpha = 0.95;
+    ctx.drawImage(sprites['#ffd166'], c.sx - R, c.sy - R, R * 2, R * 2);
+    ctx.globalAlpha = 1;
+    ctx.drawImage(sprites['#fff3d0'], c.sx - R * 0.4, c.sy - R * 0.4, R * 0.8, R * 0.8);
+
     drawSnow(true);
+
+    /* ---------- 3D text layer (everything rotates in perspective) ---------- */
+    const titleSize = Math.max(26, Math.min(62, W * 0.072));
+    const wishSize = Math.max(14, Math.min(21, W * 0.019));
+    const smallSize = Math.max(9, Math.min(12, W * 0.011));
+
+    const titleY = H - 104;
+    const wishY = H - 52;
+    const promptY = titleY - titleSize * 1.05;
+
+    drawText3D({
+      text: '$ ./christmas --tree 2026',
+      tx: W / 2, ty: promptY,
+      size: smallSize, weight: 600, family: FONT_MONO,
+      front: '#ffd166', back: '#6b4a12',
+      layers: 3, depth: smallSize * 0.08,
+      yaw: 0.24 * Math.sin(time * 0.45 + 0.7),
+      pitch: 0.05 + 0.04 * Math.sin(time * 0.4),
+      tracking: 1.6,
+      glow: 'rgba(255,209,102,0.35)',
+      alpha: 0.85
+    });
+
+    drawText3D({
+      text: 'Merry Christmas',
+      tx: W / 2, ty: titleY,
+      size: titleSize, weight: 800, family: FONT_MONO,
+      front: '#f4fff9', back: '#11402f',
+      layers: 8, depth: titleSize * 0.06,
+      yaw: 0.40 * Math.sin(time * 0.5),
+      pitch: 0.10 + 0.10 * Math.sin(time * 0.37 + 1.0),
+      glow: 'rgba(123,228,149,0.6)',
+      alpha: 1
+    });
+
+    drawText3D({
+      text: LINES[wishIdx].text,
+      tx: W / 2, ty: wishY, dy: wishDy,
+      size: wishSize, weight: 400, family: FONT_SERIF,
+      front: '#eafff4', back: '#12402f',
+      layers: 5, depth: wishSize * 0.06,
+      yaw: 0.30 * Math.sin(time * 0.55 + 2.0),
+      pitch: 0.05 + 0.05 * Math.sin(time * 0.4),
+      tracking: 1.2,
+      glow: 'rgba(123,228,149,0.45)',
+      alpha: wishAlpha
+    });
+
+    if (W > 520) {
+      drawText3D({
+        text: '拖动旋转 · 滚轮缩放 · 点击换一句',
+        tx: W - 96, ty: H - 16,
+        size: 10, weight: 400, family: FONT_MONO,
+        front: '#8fd9b6', back: '#123a2a',
+        layers: 2, depth: 0.8,
+        yaw: 0.18 * Math.sin(time * 0.4 + 3.0),
+        pitch: 0.03,
+        tracking: 0.8,
+        alpha: 0.5
+      });
+    }
 
     /* update snow */
     const step = dt * 60 * (reduceMotion ? 0.5 : 1);
