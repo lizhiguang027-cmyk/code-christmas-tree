@@ -142,6 +142,8 @@
     H = window.innerHeight;
     canvas.width = Math.round(W * DPR);
     canvas.height = Math.round(H * DPR);
+    canvas.style.width = W + 'px';
+    canvas.style.height = H + 'px';
     ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
   }
   window.addEventListener('resize', resize);
@@ -197,7 +199,7 @@
     const interior = Math.random() < 0.4;
     r *= interior ? rand(0.25, 0.88) : rand(0.88, 1.06);
     const angle = t * TURNS * TAU + rand(-0.05, 0.05);
-    const isLight = Math.random() < 0.075;
+    const isLight = Math.random() < 0.05;
     points.push({
       x: Math.cos(angle) * r,
       y,
@@ -367,8 +369,8 @@
 
       if (p.light) {
         const pulse = 0.75 + 0.25 * Math.sin(time * p.speed * 1.3 + p.phase);
-        const rad = 26 * p.size * q.persp * k * (0.9 + 0.1 * pulse);
-        ctx.globalAlpha = (0.35 + 0.65 * depthN) * pulse;
+        const rad = 18 * p.size * q.persp * k * (0.9 + 0.1 * pulse);
+        ctx.globalAlpha = (0.28 + 0.55 * depthN) * pulse;
         ctx.drawImage(sprites[p.color], q.sx - rad, q.sy - rad, rad * 2, rad * 2);
         ctx.globalAlpha = 0.55 + 0.45 * depthN;
         ctx.fillStyle = p.color;
