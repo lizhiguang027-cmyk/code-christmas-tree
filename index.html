@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>冰冰宝贝 · 圣诞快乐</title>
-<meta name="description" content="送给冰冰宝贝的 3D 代码圣诞树，会旋转、飘雪，并轮流显示圣诞祝福。">
+<title>露冰宝贝 · 圣诞快乐</title>
+<meta name="description" content="送给露冰宝贝的 3D 代码圣诞树，会旋转、飘雪，并轮流显示圣诞祝福。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;800&family=Noto+Serif+SC:wght@400;600&display=swap" rel="stylesheet">
@@ -67,10 +67,11 @@
 <body>
 <canvas id="scene" aria-label="3D 代码圣诞树"></canvas>
 <div class="vignette" aria-hidden="true"></div>
+<audio id="bgm" src="bgm.mp3" loop preload="auto"></audio>
 
 <div class="sr">
-  <h1>冰冰宝贝 · 圣诞快乐</h1>
-  <p>冰冰宝贝，圣诞节快乐。在“Merry”和“Christmas”之间，藏了我最想说的那个词。圣诞钟声的意义，是提醒人相信。我曾相信童话，相信礼物，相信远方。今年，我开始相信一些更具体的事。比如，和你一起度过的明天。如果圣诞节允许一个贪心的愿望，那么我的愿望是：让“我们”，从节日的限定词，变成未来的日常主语。你觉得呢？诞愿是你，晚一点也没关系。圣诞老人会在这一天，把爱和奇迹给勇敢的人。圣诞老人忙，我比他更懂你想要什么！这个冬天和雪都如期而至了，你也是。我说又是一年冬，你说还有无数个春夏秋。</p>
+  <h1>露冰宝贝 · 圣诞快乐</h1>
+  <p>露冰宝贝，圣诞节快乐。在“Merry”和“Christmas”之间，藏了我最想说的那个词。圣诞钟声的意义，是提醒人相信。我曾相信童话，相信礼物，相信远方。今年，我开始相信一些更具体的事。比如，和你一起度过的明天。如果圣诞节允许一个贪心的愿望，那么我的愿望是：让“我们”，从节日的限定词，变成未来的日常主语。你觉得呢？诞愿是你，晚一点也没关系。圣诞老人会在这一天，把爱和奇迹给勇敢的人。圣诞老人忙，我比他更懂你想要什么！这个冬天和雪都如期而至了，你也是。我说又是一年冬，你说还有无数个春夏秋。</p>
 </div>
 
 <script>
@@ -81,6 +82,23 @@
   const ctx = canvas.getContext('2d');
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const TAU = Math.PI * 2;
+
+  /* ---------- background music ---------- */
+  const bgm = document.getElementById('bgm');
+  let musicStarted = false;
+  function startMusic() {
+    if (musicStarted || !bgm) return;
+    const pr = bgm.play();
+    if (pr && pr.then) {
+      pr.then(() => { musicStarted = true; }).catch(() => {});
+    } else {
+      musicStarted = true;
+    }
+  }
+  startMusic();
+  window.addEventListener('pointerdown', startMusic);
+  window.addEventListener('keydown', startMusic);
+  window.addEventListener('touchstart', startMusic, { passive: true });
 
   const FONT_MONO = '"JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
   const FONT_SERIF = '"Noto Serif SC", "Songti SC", "STSong", "SimSun", serif';
@@ -228,24 +246,24 @@
 
   /* ---------- wish lines ---------- */
   const LINES = [
-    { text: '冰冰宝贝，圣诞节快乐', hold: 3000 },
-    { text: '在“Merry”和“Christmas”之间，', hold: 4200 },
-    { text: '藏了我最想说的那个词。', hold: 4200 },
-    { text: '圣诞钟声的意义，是提醒人相信。', hold: 4200 },
-    { text: '我曾相信童话，相信礼物，相信远方。', hold: 4400 },
-    { text: '今年，我开始相信一些更具体的事。', hold: 4200 },
-    { text: '比如，和你一起度过的明天。', hold: 4400 },
-    { text: '如果圣诞节允许一个贪心的愿望，', hold: 4200 },
-    { text: '那么我的愿望是：', hold: 3200 },
-    { text: '让“我们”，从节日的限定词，', hold: 4200 },
-    { text: '变成未来的日常主语。', hold: 4600 },
-    { text: '你觉得呢？', hold: 3200 },
-    { text: '诞愿是你，', hold: 2800 },
-    { text: '晚一点也没关系', hold: 3600 },
-    { text: '圣诞老人会在这一天，把爱和奇迹给勇敢的人。', hold: 4600 },
-    { text: '圣诞老人忙，我比他更懂你想要什么！', hold: 4400 },
-    { text: '这个冬天和雪都如期而至了，你也是', hold: 4600 },
-    { text: '我说又是一年冬，你说还有无数个春夏秋', hold: 5400 }
+    { text: '露冰宝贝，圣诞节快乐', hold: 8100 },
+    { text: '在“Merry”和“Christmas”之间，', hold: 7100 },
+    { text: '藏了我最想说的那个词。', hold: 7100 },
+    { text: '圣诞钟声的意义，是提醒人相信。', hold: 7100 },
+    { text: '我曾相信童话，相信礼物，相信远方。', hold: 7400 },
+    { text: '今年，我开始相信一些更具体的事。', hold: 7100 },
+    { text: '比如，和你一起度过的明天。', hold: 7400 },
+    { text: '如果圣诞节允许一个贪心的愿望，', hold: 7100 },
+    { text: '那么我的愿望是：', hold: 5400 },
+    { text: '让“我们”，从节日的限定词，', hold: 7100 },
+    { text: '变成未来的日常主语。', hold: 7700 },
+    { text: '你觉得呢？', hold: 5400 },
+    { text: '诞愿是你，', hold: 4700 },
+    { text: '晚一点也没关系', hold: 6000 },
+    { text: '圣诞老人会在这一天，把爱和奇迹给勇敢的人。', hold: 7700 },
+    { text: '圣诞老人忙，我比他更懂你想要什么！', hold: 7400 },
+    { text: '这个冬天和雪都如期而至了，你也是', hold: 7700 },
+    { text: '我说又是一年冬，你说还有无数个春夏秋', hold: 9100 }
   ];
 
   let wishIdx = 0;
@@ -272,8 +290,8 @@
       return;
     }
     if (wishState === 'in') {
-      wishAlpha = Math.min(1, wishAlpha + dt / 0.45);
-      wishDy += (0 - wishDy) * Math.min(1, dt * 8);
+      wishAlpha = Math.min(1, wishAlpha + dt / 0.75);
+      wishDy += (0 - wishDy) * Math.min(1, dt * 4);
       if (wishAlpha >= 1) {
         wishState = 'hold';
         wishHold = LINES[wishIdx].hold / 1000;
@@ -282,12 +300,12 @@
       wishHold -= dt;
       if (wishHold <= 0) wishState = 'out';
     } else {
-      wishAlpha -= dt / 0.32;
-      wishDy += (-12 - wishDy) * Math.min(1, dt * 10);
+      wishAlpha -= dt / 0.6;
+      wishDy += (-12 - wishDy) * Math.min(1, dt * 5);
       if (wishAlpha <= 0) {
         wishIdx = (wishIdx + 1) % LINES.length;
         wishAlpha = 0;
-        wishDy = 14;
+        wishDy = 18;
         wishState = 'in';
       }
     }
@@ -543,15 +561,15 @@
     /* ---------- 3D text layer (everything rotates in perspective) ---------- */
     const mainSize = Math.max(32, Math.min(70, W * 0.08));
     const merrySize = Math.max(16, Math.min(34, W * 0.034));
-    const wishSize = Math.max(14, Math.min(21, W * 0.019));
+    const wishSize = Math.max(13, Math.min(30, W * 0.026, (W - 56) / 22.5));
     const smallSize = Math.max(9, Math.min(12, W * 0.011));
 
-    const bigY = H - 152;
-    const merryY = H - 90;
-    const wishY = H - 46;
+    const bigY = H - 160;
+    const merryY = H - 94;
+    const wishY = H - 44;
 
     drawText3D({
-      text: '$ ./christmas --tree 2026 --for 冰冰宝贝',
+      text: '$ ./christmas --tree 2026 --for 露冰宝贝',
       tx: W / 2, ty: 28,
       size: smallSize, weight: 600, family: FONT_MONO,
       front: '#ffd166', back: '#6b4a12',
@@ -564,13 +582,12 @@
     });
 
     drawText3D({
-      text: '冰冰宝贝',
+      text: '露冰宝贝',
       tx: W / 2, ty: bigY,
       size: mainSize, weight: 600, family: FONT_SERIF,
       front: '#fff6dc', back: '#5a3b10',
-      layers: 9, depth: mainSize * 0.06,
-      yaw: 0.40 * Math.sin(time * 0.5),
-      pitch: 0.10 + 0.10 * Math.sin(time * 0.37 + 1.0),
+      layers: 1, depth: 0,
+      yaw: 0, pitch: 0,
       tracking: mainSize * 0.05,
       glow: 'rgba(255,209,102,0.55)',
       alpha: 1
@@ -593,18 +610,22 @@
       tx: W / 2, ty: wishY, dy: wishDy,
       size: wishSize, weight: 400, family: FONT_SERIF,
       front: '#eafff4', back: '#12402f',
-      layers: 5, depth: wishSize * 0.06,
-      yaw: 0.30 * Math.sin(time * 0.55 + 2.0),
-      pitch: 0.05 + 0.05 * Math.sin(time * 0.4),
-      tracking: 1.2,
+      layers: 6, depth: wishSize * 0.055,
+      yaw: 0.26 * Math.sin(time * 0.32 + 2.0),
+      pitch: 0.04 + 0.04 * Math.sin(time * 0.25),
+      tracking: 1.6,
       glow: 'rgba(123,228,149,0.45)',
       alpha: wishAlpha
     });
 
     if (W > 520) {
+      const hintText = '拖动旋转 · 滚轮缩放 · 点击换一句 · 点击开启音乐';
+      ctx.font = '400 10px ' + FONT_MONO;
+      let hw = 0;
+      for (const ch of hintText) hw += ctx.measureText(ch).width + 0.8;
       drawText3D({
-        text: '拖动旋转 · 滚轮缩放 · 点击换一句',
-        tx: W - 96, ty: H - 16,
+        text: hintText,
+        tx: W - hw / 2 - 20, ty: H - 16,
         size: 10, weight: 400, family: FONT_MONO,
         front: '#8fd9b6', back: '#123a2a',
         layers: 2, depth: 0.8,
