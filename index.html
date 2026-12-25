@@ -6,7 +6,7 @@
 <title>Code Christmas Tree</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;800&family=Noto+Serif+SC:wght@400;600&display=swap" rel="stylesheet">
 <style>
   :root {
     --bg-deep: #020a08;
@@ -89,12 +89,44 @@
       0 0 42px rgba(255, 209, 102, 0.28);
   }
 
-  .note {
+  .wish {
+    margin: 2px 0 0;
+    min-height: 1.7em;
+    max-width: min(92vw, 30em);
+    font-family: "Noto Serif SC", "Songti SC", "STSong", "SimSun", serif;
+    font-size: clamp(15px, 2vw, 20px);
+    font-weight: 400;
+    letter-spacing: 0.06em;
+    line-height: 1.7;
+    color: var(--ink);
+    text-shadow: 0 0 16px rgba(123, 228, 149, 0.35);
+    pointer-events: auto;
+    cursor: pointer;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    transition: opacity 0.32s ease, transform 0.32s ease, filter 0.32s ease;
+  }
+  .wish.out {
+    opacity: 0;
+    transform: translateY(-8px);
+    filter: blur(2px);
+  }
+  .wish.in {
+    opacity: 0;
+    transform: translateY(10px);
+    filter: blur(2px);
+  }
+  .wish:focus-visible {
+    outline: 1px solid var(--pine);
+    outline-offset: 6px;
+    border-radius: 3px;
+  }
+  .wish-hint {
     margin: 0;
-    font-size: clamp(12px, 1.6vw, 14px);
+    font-size: 10px;
+    letter-spacing: 0.12em;
     color: var(--ink-dim);
-    opacity: 0.88;
-    max-width: 36em;
+    opacity: 0.42;
   }
 
   .hint {
@@ -121,10 +153,85 @@
 <header class="overlay">
   <p class="prompt"><span class="sym">$</span> ./christmas --tree 2026</p>
   <h1>Merry Christmas</h1>
-  <p class="note">// 愿你的代码永无 bug，愿你的愿望全部 commit</p>
+  <p class="wish" id="wish" role="button" tabindex="0" aria-live="polite">圣诞快乐</p>
+  <p class="wish-hint">点一下，换一句</p>
 </header>
 <p class="hint">拖动旋转 · 滚轮缩放</p>
 
+<script>
+(() => {
+  'use strict';
+
+  /* ---------- rotating wish lines ---------- */
+  const LINES = [
+    { text: '圣诞快乐', hold: 2400 },
+    { text: '在“Merry”和“Christmas”之间，', hold: 4200 },
+    { text: '藏了我最想说的那个词。', hold: 4200 },
+    { text: '圣诞钟声的意义，是提醒人相信。', hold: 4200 },
+    { text: '我曾相信童话，相信礼物，相信远方。', hold: 4400 },
+    { text: '今年，我开始相信一些更具体的事。', hold: 4200 },
+    { text: '比如，和你一起度过的明天。', hold: 4400 },
+    { text: '如果圣诞节允许一个贪心的愿望，', hold: 4200 },
+    { text: '那么我的愿望是：', hold: 3200 },
+    { text: '让“我们”，从节日的限定词，', hold: 4200 },
+    { text: '变成未来的日常主语。', hold: 4600 },
+    { text: '你觉得呢？', hold: 3200 },
+    { text: '诞愿是你，', hold: 2800 },
+    { text: '晚一点也没关系', hold: 3600 },
+    { text: '圣诞老人会在这一天，把爱和奇迹给勇敢的人。', hold: 4600 },
+    { text: '圣诞老人忙，我比他更懂你想要什么！', hold: 4400 },
+    { text: '这个冬天和雪都如期而至了，你也是', hold: 4600 },
+    { text: '我说又是一年冬，你说还有无数个春夏秋', hold: 5400 }
+  ];
+
+  const wishEl = document.getElementById('wish');
+  const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let idx = 0;
+  let timer = null;
+  let busy = false;
+
+  function schedule() {
+    clearTimeout(timer);
+    timer = setTimeout(next, LINES[idx].hold);
+  }
+
+  function next() {
+    if (busy) return;
+    busy = true;
+    clearTimeout(timer);
+    const n = (idx + 1) % LINES.length;
+
+    const swap = () => {
+      idx = n;
+      wishEl.textContent = LINES[idx].text;
+      wishEl.classList.remove('out');
+      wishEl.classList.add('in');
+      // force reflow so the fade-in transition runs from the offset state
+      void wishEl.offsetWidth;
+      wishEl.classList.remove('in');
+      busy = false;
+      schedule();
+    };
+
+    if (calm) {
+      swap();
+    } else {
+      wishEl.classList.add('out');
+      setTimeout(swap, 340);
+    }
+  }
+
+  wishEl.addEventListener('click', next);
+  wishEl.addEventListener('keydown', e => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      next();
+    }
+  });
+
+  schedule();
+})();
+</script>
 <script>
 (() => {
   'use strict';
