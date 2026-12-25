@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>露冰宝贝 · 圣诞快乐</title>
+<title>露冰宝贝.圣诞快乐</title>
 <meta name="description" content="送给露冰宝贝的 3D 代码圣诞树，会旋转、飘雪，并轮流显示圣诞祝福。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -70,7 +70,7 @@
 <audio id="bgm" src="bgm.mp3" loop preload="auto"></audio>
 
 <div class="sr">
-  <h1>露冰宝贝 · 圣诞快乐</h1>
+  <h1>露冰宝贝.圣诞快乐</h1>
   <p>露冰宝贝，圣诞节快乐。在“Merry”和“Christmas”之间，藏了我最想说的那个词。圣诞钟声的意义，是提醒人相信。我曾相信童话，相信礼物，相信远方。今年，我开始相信一些更具体的事。比如，和你一起度过的明天。如果圣诞节允许一个贪心的愿望，那么我的愿望是：让“我们”，从节日的限定词，变成未来的日常主语。你觉得呢？诞愿是你，晚一点也没关系。圣诞老人会在这一天，把爱和奇迹给勇敢的人。圣诞老人忙，我比他更懂你想要什么！这个冬天和雪都如期而至了，你也是。我说又是一年冬，你说还有无数个春夏秋。</p>
 </div>
 
@@ -377,7 +377,7 @@
 
     const cosY = Math.cos(yaw), sinY = Math.sin(yaw);
     const cosX = Math.cos(pitch), sinX = Math.sin(pitch);
-    const focus = size * 12;
+    const focus = size * (o.perspK || 12);
     const tyNow = ty + (o.dy || 0);
 
     for (let j = layers - 1; j >= 0; j--) {
@@ -500,73 +500,94 @@
       }
     }
 
-    /* 3D star on top: three orthogonal spikes rotating with the tree */
-    const starY = TREE_H / 2 + 30;
-    function projectWorld(x, y, z) {
-      const xr = x * cosY - z * sinY;
-      const zr = x * sinY + z * cosY;
-      const yr = y * cosX - zr * sinX;
-      const z2 = y * sinX + zr * cosX;
+    /* 3D five-pointed star on top: extruded star that gently turns in 3D */
+    const starY = TREE_H / 2 + 26;
+    const starPulse = 0.92 + 0.08 * Math.sin(time * 2.1);
+    const SR = 44 * starPulse;
+    const SIN = SR * 0.45;
+    const ST = SR * 0.18;
+    const sYaw = 0.55 * Math.sin(time * 0.7);
+    const sPitch = 0.10 + 0.10 * Math.sin(time * 0.5);
+    const sCosY = Math.cos(sYaw), sSinY = Math.sin(sYaw);
+    const sCosX = Math.cos(sPitch), sSinX = Math.sin(sPitch);
+
+    function starProject(lx, ly, lz) {
+      const x1 = lx * sCosY - lz * sSinY;
+      const z1 = lx * sSinY + lz * sCosY;
+      const y2 = ly * sCosX - z1 * sSinX;
+      const z3 = ly * sSinX + z1 * sCosX;
+      const wy = starY + y2;
+      const yr = wy * cosX - z3 * sinX;
+      const z2 = wy * sinX + z3 * cosX;
       const persp = FOV / (FOV + z2);
-      return { sx: cx + xr * persp * k, sy: cy - yr * persp * k, persp, z2 };
+      return { sx: cx + x1 * persp * k, sy: cy - yr * persp * k, persp, z2 };
     }
 
-    const starPulse = 0.9 + 0.1 * Math.sin(time * 2.1);
-    const L = 58 * starPulse;
-    const c = projectWorld(0, starY, 0);
-    const spikes = [
-      [0, 1, 0, 1.0],
-      [1, 0, 0, 0.72],
-      [-1, 0, 0, 0.72],
-      [0, 0, 1, 0.72],
-      [0, 0, -1, 0.72],
-      [0, -1, 0, 0.55]
-    ].map(s => {
-      const tip = projectWorld(s[0] * L * s[3], starY + s[1] * L * s[3], s[2] * L * s[3]);
-      return { tip, len: s[3] };
-    }).sort((a, b) => b.tip.z2 - a.tip.z2);
+    const ringX = [], ringY = [];
+    for (let i = 0; i < 10; i++) {
+      const a = Math.PI / 2 - i * Math.PI / 5;
+      const rr = i % 2 === 0 ? SR : SIN;
+      ringX.push(Math.cos(a) * rr);
+      ringY.push(Math.sin(a) * rr);
+    }
+    const front = [], back = [];
+    for (let i = 0; i < 10; i++) {
+      front.push(starProject(ringX[i], ringY[i], ST));
+      back.push(starProject(ringX[i], ringY[i], -ST));
+    }
+    const starC = starProject(0, 0, 0);
 
-    ctx.lineCap = 'round';
-    for (const s of spikes) {
-      const depthN = clamp((s.tip.persp - 0.8) / 0.5, 0, 1);
-      ctx.globalAlpha = 0.14 + 0.2 * depthN;
-      ctx.strokeStyle = '#ffd166';
-      ctx.lineWidth = Math.max(3, 7 * k);
+    // halo behind the star
+    const GR = SR * 2.8 * starC.persp * k;
+    ctx.globalAlpha = 0.7;
+    ctx.drawImage(sprites['#ffd166'], starC.sx - GR, starC.sy - GR, GR * 2, GR * 2);
+
+    function fillPoly(pts, fill, stroke, lw) {
       ctx.beginPath();
-      ctx.moveTo(c.sx, c.sy);
-      ctx.lineTo(s.tip.sx, s.tip.sy);
-      ctx.stroke();
-
-      ctx.globalAlpha = 0.55 + 0.42 * depthN;
-      ctx.strokeStyle = '#fff3d0';
-      ctx.lineWidth = Math.max(1.1, 1.8 * k);
-      ctx.beginPath();
-      ctx.moveTo(c.sx, c.sy);
-      ctx.lineTo(s.tip.sx, s.tip.sy);
-      ctx.stroke();
-
-      const tr = 9 * k * s.tip.persp;
-      ctx.globalAlpha = 0.5 + 0.4 * depthN;
-      ctx.drawImage(sprites['#ffd166'], s.tip.sx - tr, s.tip.sy - tr, tr * 2, tr * 2);
+      ctx.moveTo(pts[0].sx, pts[0].sy);
+      for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i].sx, pts[i].sy);
+      ctx.closePath();
+      ctx.fillStyle = fill;
+      ctx.fill();
+      if (stroke) {
+        ctx.strokeStyle = stroke;
+        ctx.lineWidth = lw;
+        ctx.lineJoin = 'round';
+        ctx.stroke();
+      }
     }
 
-    const R = 44 * c.persp * k * starPulse;
-    ctx.globalAlpha = 0.95;
-    ctx.drawImage(sprites['#ffd166'], c.sx - R, c.sy - R, R * 2, R * 2);
+    // extruded side walls, far ones first
+    const walls = [];
+    for (let i = 0; i < 10; i++) {
+      const j = (i + 1) % 10;
+      walls.push({
+        pts: [front[i], front[j], back[j], back[i]],
+        z: (front[i].z2 + front[j].z2 + back[i].z2 + back[j].z2) / 4
+      });
+    }
+    walls.sort((a, b) => b.z - a.z);
+    ctx.globalAlpha = 0.96;
+    for (const wst of walls) fillPoly(wst.pts, '#c98f2a', null, 0);
+
+    // glowing front face
     ctx.globalAlpha = 1;
-    ctx.drawImage(sprites['#fff3d0'], c.sx - R * 0.4, c.sy - R * 0.4, R * 0.8, R * 0.8);
+    fillPoly(front, '#ffe27a', '#fff6cf', Math.max(1.2, 1.6 * k));
+
+    const coreR = 30 * starC.persp * k * starPulse;
+    ctx.globalAlpha = 0.9;
+    ctx.drawImage(sprites['#fff3d0'], starC.sx - coreR, starC.sy - coreR, coreR * 2, coreR * 2);
 
     drawSnow(true);
 
     /* ---------- 3D text layer (everything rotates in perspective) ---------- */
-    const mainSize = Math.max(32, Math.min(70, W * 0.08));
-    const merrySize = Math.max(16, Math.min(34, W * 0.034));
-    const wishSize = Math.max(13, Math.min(30, W * 0.026, (W - 56) / 22.5));
-    const smallSize = Math.max(9, Math.min(12, W * 0.011));
+    const mainSize = Math.max(26, Math.min(76, W * 0.086, (W - 48) / 9.6));
+    const wishSize = Math.min(38, Math.max(15, W * 0.032), (W - 48) / 22.5);
+    const smallSize = Math.max(11, Math.min(16, W * 0.014));
+    const hintSize = Math.max(10, Math.min(12, W * 0.009));
 
-    const bigY = H - 160;
-    const merryY = H - 94;
-    const wishY = H - 44;
+    const bigY = H - 128;
+    const wishY = H - 52;
 
     drawText3D({
       text: '$ ./christmas --tree 2026 --for 露冰宝贝',
@@ -577,12 +598,13 @@
       yaw: 0.24 * Math.sin(time * 0.45 + 0.7),
       pitch: 0.05 + 0.04 * Math.sin(time * 0.4),
       tracking: 1.6,
+      perspK: 30,
       glow: 'rgba(255,209,102,0.35)',
       alpha: 0.85
     });
 
     drawText3D({
-      text: '露冰宝贝',
+      text: '露冰宝贝.圣诞快乐',
       tx: W / 2, ty: bigY,
       size: mainSize, weight: 600, family: FONT_SERIF,
       front: '#fff6dc', back: '#5a3b10',
@@ -594,18 +616,6 @@
     });
 
     drawText3D({
-      text: 'Merry Christmas',
-      tx: W / 2, ty: merryY,
-      size: merrySize, weight: 800, family: FONT_MONO,
-      front: '#f4fff9', back: '#11402f',
-      layers: 6, depth: merrySize * 0.07,
-      yaw: 0.34 * Math.sin(time * 0.5 + 0.6),
-      pitch: 0.08 + 0.08 * Math.sin(time * 0.37 + 1.4),
-      glow: 'rgba(123,228,149,0.55)',
-      alpha: 0.95
-    });
-
-    drawText3D({
       text: LINES[wishIdx].text,
       tx: W / 2, ty: wishY, dy: wishDy,
       size: wishSize, weight: 400, family: FONT_SERIF,
@@ -613,25 +623,26 @@
       layers: 6, depth: wishSize * 0.055,
       yaw: 0.26 * Math.sin(time * 0.32 + 2.0),
       pitch: 0.04 + 0.04 * Math.sin(time * 0.25),
-      tracking: 1.6,
+      tracking: 1.8,
       glow: 'rgba(123,228,149,0.45)',
       alpha: wishAlpha
     });
 
     if (W > 520) {
       const hintText = '拖动旋转 · 滚轮缩放 · 点击换一句 · 点击开启音乐';
-      ctx.font = '400 10px ' + FONT_MONO;
+      ctx.font = '400 ' + hintSize + 'px ' + FONT_MONO;
       let hw = 0;
       for (const ch of hintText) hw += ctx.measureText(ch).width + 0.8;
       drawText3D({
         text: hintText,
-        tx: W - hw / 2 - 20, ty: H - 16,
-        size: 10, weight: 400, family: FONT_MONO,
+        tx: W - hw / 2 - 20, ty: H - 18,
+        size: hintSize, weight: 400, family: FONT_MONO,
         front: '#8fd9b6', back: '#123a2a',
-        layers: 2, depth: 0.8,
+        layers: 2, depth: 1,
         yaw: 0.18 * Math.sin(time * 0.4 + 3.0),
         pitch: 0.03,
         tracking: 0.8,
+        perspK: 30,
         alpha: 0.5
       });
     }
